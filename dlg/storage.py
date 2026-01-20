@@ -7,9 +7,11 @@ from totoms import ValidationError
 
 
 @toto_delegate
-async def say_hello(request: Request, user_context: UserContext, exec_context: ExecutionContext): 
+async def test_storage(request: Request, user_context: UserContext, exec_context: ExecutionContext): 
     
     bucket_name = request.query_params.get("bucket", None)
+    logger = exec_context.logger
+    cid = exec_context.cid
     
     if not bucket_name: 
         raise ValidationError("Missing 'bucket' query parameter.")
@@ -23,7 +25,7 @@ async def say_hello(request: Request, user_context: UserContext, exec_context: E
     # Store it on S3 
     destination_path = 'todel/hello.txt'
     
-    storage = CloudStorageFactory.create_storage(exec_context.environment.hyperscaler, bucket_name);
+    storage = exec_context.get_storage(bucket_name)
     
     # Create the file
     storage.upload_file(local_file_path, destination_path)
@@ -31,11 +33,11 @@ async def say_hello(request: Request, user_context: UserContext, exec_context: E
     # List files
     files = storage.list_files('todel/')
     
-    print("Files in bucket: ", files)
+    logger.log(cid, f"Files in bucket: {files}")
     
     # Get the file content
     content = storage.get_file_content(destination_path)
-    print("File content: ", content)
+    logger.log(cid, f"File content: {content}")
     
     # Download the file back
     download_path = './downloaded_hello.txt'

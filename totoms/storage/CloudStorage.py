@@ -1,11 +1,15 @@
 
 from abc import ABC, abstractmethod
 
+from totoms import TotoLogger
+
 class CloudStorage(ABC):
     
     """Abstract base class for cloud storage implementations."""
-    def __init__(self, bucket_name: str):
+    def __init__(self, bucket_name: str, logger: TotoLogger, cid: str):
         self.bucket_name = bucket_name
+        self.logger = logger
+        self.cid = cid
     
     @abstractmethod
     def upload_file(self, local_file_path: str, destination_path: str) -> None:

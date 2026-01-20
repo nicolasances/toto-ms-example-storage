@@ -2,13 +2,13 @@ import boto3
 from botocore.exceptions import ClientError
 
 from totoms.storage.CloudStorage import CloudStorage
-
+from totoms.TotoLogger import TotoLogger
 
 class S3Impl(CloudStorage):
     """AWS S3 implementation of CloudStorage."""
     
-    def __init__(self, bucket_name: str):
-        super().__init__(bucket_name)
+    def __init__(self, bucket_name: str, logger: TotoLogger, cid: str):
+        super().__init__(bucket_name, logger, cid)
         self.client = boto3.client('s3')
     
     def upload_file(self, local_file_path: str, destination_path: str) -> None:
@@ -22,6 +22,8 @@ class S3Impl(CloudStorage):
             with open(local_file_path, 'rb') as file:
                 self.client.upload_file(local_file_path, self.bucket_name, destination_path)
                 
+            self.logger.log(self.cid, f"File uploaded to S3: {destination_path}")
+                
         except ClientError as e:
             raise Exception(f"Error uploading file to S3: {e}")
     
@@ -34,6 +36,8 @@ class S3Impl(CloudStorage):
         """
         try:
             self.client.download_file( Bucket=self.bucket_name, Key=source_path, Filename=local_destination_path )
+            
+            self.logger.log(self.cid, f"File downloaded from S3: {source_path}")
             
         except ClientError as e:
             raise Exception(f"Error downloading file from S3: {e}")
@@ -65,8 +69,10 @@ class S3Impl(CloudStorage):
             file_path (str): S3 key path of the file to delete
         """
         try:
-            self.client.delete_object(Bucket=self.bucket_name, Key=file_path
-                                      )
+            self.client.delete_object(Bucket=self.bucket_name, Key=file_path)
+
+            self.logger.log(self.cid, f"File deleted from S3: {file_path}")
+
         except ClientError as e:
             raise Exception(f"Error deleting file from S3: {e}")
     

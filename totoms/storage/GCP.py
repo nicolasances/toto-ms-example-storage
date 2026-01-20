@@ -1,14 +1,15 @@
 from google.cloud import storage
 from google.cloud.exceptions import NotFound
 
+from totoms.TotoLogger import TotoLogger
 from totoms.storage.CloudStorage import CloudStorage
 
 
 class GCSImpl(CloudStorage):
     """Google Cloud Storage implementation of CloudStorage."""
     
-    def __init__(self, bucket_name: str):
-        super().__init__(bucket_name)
+    def __init__(self, bucket_name: str, logger: TotoLogger, cid: str):
+        super().__init__(bucket_name, logger, cid)
         self.client = storage.Client()
         self.bucket = self.client.bucket(bucket_name)
     
@@ -24,6 +25,8 @@ class GCSImpl(CloudStorage):
             
             blob.upload_from_filename(local_file_path)
             
+            self.logger.log(self.cid, f"File uploaded to GCS: {destination_path}")
+            
         except Exception as e:
             raise Exception(f"Error uploading file to GCS: {e}")
     
@@ -38,6 +41,8 @@ class GCSImpl(CloudStorage):
             blob = self.bucket.blob(source_path)
             
             blob.download_to_filename(local_destination_path)
+            
+            self.logger.log(self.cid, f"File downloaded from GCS: {source_path}")
             
         except NotFound:
             raise Exception(f"File not found in GCS: {source_path}")
@@ -71,6 +76,8 @@ class GCSImpl(CloudStorage):
             blob = self.bucket.blob(file_path)
             
             blob.delete()
+            
+            self.logger.log(self.cid, f"File deleted from GCS: {file_path}")
             
         except NotFound:
             raise Exception(f"File not found in GCS: {file_path}")
