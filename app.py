@@ -14,7 +14,7 @@ from config.config import MyConfig
 from totoms import ( TotoMicroservice, TotoMicroserviceConfiguration, TotoEnvironment, APIConfiguration, )
 from totoms.TotoMicroservice import APIEndpoint, determine_environment
 
-from dlg.storage import test_storage
+from dlg.example import test_storage
 
 def get_microservice_config() -> TotoMicroserviceConfiguration:
     """Create and return the microservice configuration."""
