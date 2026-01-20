@@ -20,9 +20,23 @@ async def say_hello(request: Request, user_context: UserContext, exec_context: E
     # Store it on S3 
     destination_path = 'todel/hello.txt'
     
-    CloudStorageFactory.create_storage(exec_context.environment.hyperscaler, bucket_name);
+    storage = CloudStorageFactory.create_storage(exec_context.environment.hyperscaler, bucket_name);
     
+    # Create the file
+    storage.upload_file(local_file_path, destination_path)
     
+    # List files
+    files = storage.list_files('todel/')
     
+    print("Files in bucket: ", files)
     
+    # Get the file content
+    content = storage.get_file_content(destination_path)
+    print("File content: ", content)
+    
+    # Download the file back
+    download_path = './downloaded_hello.txt'
+    storage.download_file(destination_path, download_path)
+    
+    return {"done": True}
     
