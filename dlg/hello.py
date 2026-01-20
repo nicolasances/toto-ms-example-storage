@@ -38,5 +38,13 @@ async def say_hello(request: Request, user_context: UserContext, exec_context: E
     download_path = './downloaded_hello.txt'
     storage.download_file(destination_path, download_path)
     
-    return {"done": True}
+    # Delete the file from storage
+    storage.delete_file(destination_path)
+    
+    return {
+        "uploaded_file": destination_path,
+        "downloaded_file": download_path,
+        "file_content": content,
+        "files_in_bucket": files
+    }
     
