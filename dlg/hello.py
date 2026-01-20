@@ -3,14 +3,17 @@ from fastapi import Request
 from totoms.TotoDelegateDecorator import toto_delegate
 from totoms.model import ExecutionContext, UserContext
 from totoms.storage.CloudStorageFactory import CloudStorageFactory
+from totoms import ValidationError
 
 
 @toto_delegate
 async def say_hello(request: Request, user_context: UserContext, exec_context: ExecutionContext): 
-
-    # Try to upload a file to bucket 
-    bucket_name = 'totoexperiments-tome-bucket'
     
+    bucket_name = request.query_params.get("bucket", None)
+    
+    if not bucket_name: 
+        raise ValidationError("Missing 'bucket' query parameter.")
+
     # Create a local temp file
     local_file_path = './hello.txt'
     

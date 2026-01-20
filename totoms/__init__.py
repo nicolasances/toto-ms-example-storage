@@ -61,6 +61,9 @@ from totoms.TotoLogger import TotoLogger
 # Utilities
 from totoms.secrets.SecretsManager import SecretsManager
 
+# Exceptions
+from totoms.model.exceptions.ValidationError import ValidationError
+
 __all__ = [
     # Microservice
     "TotoMicroservice",
@@ -97,4 +100,6 @@ __all__ = [
     "TotoLogger",
     # Secrets
     "SecretsManager",
+    # Exceptions
+    "ValidationError",
 ]
